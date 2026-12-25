@@ -1,10 +1,16 @@
 import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { setTimeout } from 'node:timers/promises';
 
 const cwd = fileURLToPath(new URL('../', import.meta.url));
 const children = [];
 let stopping = false;
+
+// json-server mounts a ./public directory for static files and exits in
+// production if it is missing. The project has no json-server static assets,
+// so make sure the directory exists even in a clean Render checkout.
+mkdirSync(new URL('../public', import.meta.url), { recursive: true });
 
 function stop(code) {
   if (stopping) return;
