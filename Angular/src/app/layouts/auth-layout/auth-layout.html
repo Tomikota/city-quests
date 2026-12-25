@@ -1,0 +1,53 @@
+<div class="auth-shell">
+  <header class="auth-header">
+    <div class="container site-header-inner">
+      <a class="brand" routerLink="/">
+        <span class="brand-mark" aria-hidden="true">КГ</span>
+        <span class="brand-text">
+          КВЕСТЫ
+          <small>ГОРОДА</small>
+        </span>
+      </a>
+      <a class="nav-login" routerLink="/catalog">К каталогу квестов</a>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <div class="container auth-grid">
+      <section class="auth-intro" aria-hidden="true">
+        <p class="eyebrow">ПЕШЕХОДНЫЕ КВЕСТЫ · НИЖНИЙ НОВГОРОД</p>
+        <h1 class="auth-intro-title">
+          Город — это карта.
+          <em>Пройди её.</em>
+        </h1>
+        <div class="auth-intro-facts">
+          <div>
+            <strong>8</strong>
+            <span>маршрутов в каталоге</span>
+          </div>
+          <div>
+            <strong>5</strong>
+            <span>форматов квестов</span>
+          </div>
+          <div>
+            <strong>90</strong>
+            <span>минут в среднем на маршрут</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="auth-panel">
+        <router-outlet />
+      </section>
+    </div>
+  </main>
+
+  <footer class="auth-footer">
+    <div class="container">
+      <span>© {{ year }} Квесты города</span>
+      <span>Учебный проект · Angular + NestJS</span>
+    </div>
+  </footer>
+
+  <app-toasts />
+</div>

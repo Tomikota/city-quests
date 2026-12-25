@@ -1,0 +1,513 @@
+<section class="page-head">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a routerLink="/">Главная</a>
+      <span>/</span>
+      <span>Админ-панель</span>
+    </nav>
+    <p class="eyebrow">АДМИНИСТРИРОВАНИЕ</p>
+    <h1 class="page-title">Панель управления</h1>
+    <p class="page-lead">
+      Управляйте каталогом квестов и бронированиями: создавайте и редактируйте
+      маршруты, подтверждайте заявки и следите за статистикой.
+    </p>
+
+    <div class="admin-tabs" role="tablist" aria-label="Разделы админ-панели">
+      <button
+        type="button"
+        class="admin-tab"
+        [class.is-active]="tab() === 'overview'"
+        (click)="setTab('overview')"
+      >
+        Обзор
+      </button>
+      <button
+        type="button"
+        class="admin-tab"
+        [class.is-active]="tab() === 'quests'"
+        (click)="setTab('quests')"
+      >
+        Квесты <span>{{ quests().length }}</span>
+      </button>
+      <button
+        type="button"
+        class="admin-tab"
+        [class.is-active]="tab() === 'bookings'"
+        (click)="setTab('bookings')"
+      >
+        Бронирования <span>{{ bookings().length }}</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container">
+    @if (tab() === 'overview') {
+      <div class="stats-grid">
+        <article class="stat-card">
+          <span class="mono-label">ПОЛЬЗОВАТЕЛИ</span>
+          <strong>{{ stats()?.users ?? '—' }}</strong>
+          <small>зарегистрированных аккаунтов</small>
+        </article>
+        <article class="stat-card">
+          <span class="mono-label">КВЕСТЫ</span>
+          <strong>{{ quests().length }}</strong>
+          <small>активных: {{ activeQuestsCount() }}</small>
+        </article>
+        <article class="stat-card">
+          <span class="mono-label">БРОНИРОВАНИЯ</span>
+          <strong>{{ stats()?.bookings ?? bookings().length }}</strong>
+          <small>активных: {{ stats()?.activeBookings ?? 0 }}</small>
+        </article>
+        <article class="stat-card">
+          <span class="mono-label">ЗАВЕРШЕНО</span>
+          <strong>{{ stats()?.completedBookings ?? 0 }}</strong>
+          <small>проведённых квестов</small>
+        </article>
+        <article class="stat-card stat-card-accent">
+          <span class="mono-label">ВЫРУЧКА ПО ПОДТВЕРЖДЁННЫМ</span>
+          <strong>{{ price(stats()?.revenue ?? 0) }}</strong>
+          <small>сумма подтверждённых и завершённых броней</small>
+        </article>
+      </div>
+
+      <div class="admin-overview-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Популярные квесты</h2>
+            <span class="mono-label">ПО ЧИСЛУ БРОНЕЙ</span>
+          </div>
+          @if ((stats()?.popularQuests?.length ?? 0) === 0) {
+            <p class="panel-empty">
+              Данных пока нет: как только появятся бронирования, здесь будет рейтинг
+              маршрутов.
+            </p>
+          } @else {
+            <ol class="popular-list">
+              @for (item of stats()?.popularQuests ?? []; track item.title; let i = $index) {
+                <li>
+                  <span class="popular-number">{{ i + 1 < 10 ? '0' + (i + 1) : i + 1 }}</span>
+                  <span class="popular-title">{{ item.title }}</span>
+                  <strong>{{ item.bookings }}</strong>
+                </li>
+              }
+            </ol>
+          }
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Быстрые действия</h2>
+          </div>
+          <div class="quick-actions">
+            <button type="button" class="btn btn-accent" (click)="openCreate()">
+              Добавить квест
+            </button>
+            <button type="button" class="btn btn-outline" (click)="setTab('quests')">
+              Управлять квестами
+            </button>
+            <button type="button" class="btn btn-outline" (click)="setTab('bookings')">
+              Открыть бронирования
+            </button>
+          </div>
+          <p class="panel-note">
+            Новые квесты сразу появляются в каталоге, если включён переключатель
+            «Активен». Скрытые квесты доступны только в админ-панели.
+          </p>
+        </section>
+      </div>
+    }
+
+    @if (tab() === 'quests') {
+      <div class="section-head section-head-compact">
+        <div>
+          <p class="eyebrow">КАТАЛОГ</p>
+          <h2 class="section-title">Квесты в базе</h2>
+        </div>
+        <button type="button" class="btn btn-accent" (click)="openCreate()">
+          Добавить квест
+        </button>
+      </div>
+
+      @if (quests().length === 0) {
+        <div class="state-box state-box-large">
+          <h3>В каталоге пока нет квестов</h3>
+          <p>Создайте первый маршрут — он сразу появится на сайте.</p>
+          <button type="button" class="btn btn-accent" (click)="openCreate()">
+            Добавить квест
+          </button>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Квест</th>
+                <th>Формат</th>
+                <th>Цена</th>
+                <th>Длительность</th>
+                <th>Статус</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (quest of quests(); track quest.id; let i = $index) {
+                <tr>
+                  <td>
+                    <a class="table-title" [routerLink]="['/quests', quest.id]">
+                      {{ quest.title }}
+                    </a>
+                    <small class="table-sub">
+                      #{{ i + 1 }} · {{ difficultyLabels[quest.difficulty] }} ·
+                      {{ quest.distanceKm }} км · {{ quest.maxParticipants }} чел.
+                    </small>
+                  </td>
+                  <td>{{ categoryLabels[quest.category] }}</td>
+                  <td>{{ price(quest.price) }}</td>
+                  <td>{{ duration(quest.durationMin) }}</td>
+                  <td>
+                    <div class="badge-stack">
+                      <span class="status" [class]="quest.isActive ? 'status status-confirmed' : 'status status-cancelled'">
+                        {{ quest.isActive ? 'Активен' : 'Скрыт' }}
+                      </span>
+                      @if (quest.isFeatured) {
+                        <span class="tag tag-accent">Рекомендуемый</span>
+                      }
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-actions">
+                      <button type="button" class="btn btn-outline btn-xs" (click)="openEdit(quest)">
+                        Редактировать
+                      </button>
+                      <button type="button" class="btn btn-danger btn-xs" (click)="askDelete(quest)">
+                        Удалить
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          Квест с активными бронированиями (статусы «Новая» или «Подтверждена») удалить
+          нельзя — сначала завершите или отмените такие заявки.
+        </p>
+      }
+    }
+
+    @if (tab() === 'bookings') {
+      <div class="section-head section-head-compact">
+        <div>
+          <p class="eyebrow">ЗАЯВКИ</p>
+          <h2 class="section-title">Все бронирования</h2>
+        </div>
+        <button type="button" class="btn btn-outline" (click)="reloadBookings()">
+          Обновить
+        </button>
+      </div>
+
+      @if (bookingService.loadingAll() && bookings().length === 0) {
+        <div class="state-box">Загружаем бронирования…</div>
+      } @else if (bookings().length === 0) {
+        <div class="state-box state-box-large">
+          <h3>Бронирований пока нет</h3>
+          <p>Когда игроки начнут записываться на квесты, заявки появятся здесь.</p>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Дата и время</th>
+                <th>Квест</th>
+                <th>Клиент</th>
+                <th>Участники</th>
+                <th>Сумма</th>
+                <th>Статус</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (booking of bookings(); track booking.id) {
+                <tr>
+                  <td>
+                    {{ dateRu(booking.date) }}
+                    <small class="table-sub">
+                      в {{ booking.time }} · создана {{ dateTimeRu(booking.createdAt) }}
+                    </small>
+                  </td>
+                  <td>
+                    <span class="table-title-plain">{{ booking.questTitle }}</span>
+                    <small class="table-sub">№{{ booking.id.slice(0, 8) }}</small>
+                  </td>
+                  <td>
+                    {{ booking.userName }}
+                    <small class="table-sub">{{ booking.userEmail }}</small>
+                    <small class="table-sub">{{ booking.phone }}</small>
+                    @if (booking.comment) {
+                      <small class="table-sub">Комментарий: {{ booking.comment }}</small>
+                    }
+                  </td>
+                  <td>{{ booking.participants }} чел.</td>
+                  <td>{{ price(booking.total) }}</td>
+                  <td>
+                    <span class="status" [class]="'status status-' + booking.status">
+                      {{ statusLabels[booking.status] }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="table-actions">
+                      @if (booking.status === 'new') {
+                        <button
+                          type="button"
+                          class="btn btn-accent btn-xs"
+                          [disabled]="statusUpdating() !== null"
+                          (click)="changeStatus(booking, 'confirmed')"
+                        >
+                          {{ isUpdating(booking, 'confirmed') ? '…' : 'Подтвердить' }}
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-outline btn-xs"
+                          [disabled]="statusUpdating() !== null"
+                          (click)="changeStatus(booking, 'cancelled')"
+                        >
+                          {{ isUpdating(booking, 'cancelled') ? '…' : 'Отменить' }}
+                        </button>
+                      } @else if (booking.status === 'confirmed') {
+                        <button
+                          type="button"
+                          class="btn btn-accent btn-xs"
+                          [disabled]="statusUpdating() !== null"
+                          (click)="changeStatus(booking, 'completed')"
+                        >
+                          {{ isUpdating(booking, 'completed') ? '…' : 'Завершить' }}
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-outline btn-xs"
+                          [disabled]="statusUpdating() !== null"
+                          (click)="changeStatus(booking, 'cancelled')"
+                        >
+                          {{ isUpdating(booking, 'cancelled') ? '…' : 'Отменить' }}
+                        </button>
+                      } @else {
+                        <span class="table-muted">Действия недоступны</span>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          Допустимые переходы: «Новая» → «Подтверждена» или «Отменена»; «Подтверждена» →
+          «Завершена» или «Отменена». Отменённые и завершённые заявки изменить нельзя.
+        </p>
+      }
+    }
+  </div>
+</section>
+
+@if (showForm()) {
+  <div class="modal-backdrop" (click)="closeForm()">
+    <div
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="quest-form-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">{{ editingQuest() ? 'РЕДАКТИРОВАНИЕ' : 'НОВЫЙ МАРШРУТ' }}</p>
+          <h2 id="quest-form-title">
+            {{ editingQuest() ? 'Редактировать квест' : 'Добавить квест' }}
+          </h2>
+        </div>
+        <button type="button" class="modal-close" aria-label="Закрыть" (click)="closeForm()">
+          ×
+        </button>
+      </div>
+
+      <form class="quest-form" [formGroup]="questForm" (ngSubmit)="submitQuest()" novalidate>
+        <div class="field" [class.invalid]="errorFor('title', 'Название')">
+          <label for="quest-title">Название</label>
+          <input id="quest-title" class="input" type="text" formControlName="title" placeholder="Например, Кремль: восемь веков за 90 минут" />
+          @if (errorFor('title', 'Название')) {
+            <span class="field-error">{{ errorFor('title', 'Название') }}</span>
+          }
+        </div>
+
+        <div class="form-row form-row-3">
+          <div class="field" [class.invalid]="errorFor('category', 'Формат')">
+            <label for="quest-category">Формат</label>
+            <select id="quest-category" class="select" formControlName="category">
+              @for (item of categories; track item.value) {
+                <option [value]="item.value">{{ item.label }}</option>
+              }
+            </select>
+            @if (errorFor('category', 'Формат')) {
+              <span class="field-error">{{ errorFor('category', 'Формат') }}</span>
+            }
+          </div>
+          <div class="field" [class.invalid]="errorFor('difficulty', 'Сложность')">
+            <label for="quest-difficulty">Сложность</label>
+            <select id="quest-difficulty" class="select" formControlName="difficulty">
+              @for (item of difficulties; track item) {
+                <option [value]="item">{{ difficultyLabels[item] }}</option>
+              }
+            </select>
+            @if (errorFor('difficulty', 'Сложность')) {
+              <span class="field-error">{{ errorFor('difficulty', 'Сложность') }}</span>
+            }
+          </div>
+          <div class="field" [class.invalid]="errorFor('ageLimit', 'Возраст')">
+            <label for="quest-age">Возраст (лет, 0 — без ограничений)</label>
+            <input id="quest-age" class="input" type="number" formControlName="ageLimit" min="0" max="18" step="1" />
+            @if (errorFor('ageLimit', 'Возраст')) {
+              <span class="field-error">{{ errorFor('ageLimit', 'Возраст') }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-row form-row-4">
+          <div class="field" [class.invalid]="errorFor('durationMin', 'Длительность')">
+            <label for="quest-duration">Длительность, мин</label>
+            <input id="quest-duration" class="input" type="number" formControlName="durationMin" min="30" max="600" step="5" />
+            @if (errorFor('durationMin', 'Длительность')) {
+              <span class="field-error">{{ errorFor('durationMin', 'Длительность') }}</span>
+            }
+          </div>
+          <div class="field" [class.invalid]="errorFor('distanceKm', 'Дистанция')">
+            <label for="quest-distance">Дистанция, км</label>
+            <input id="quest-distance" class="input" type="number" formControlName="distanceKm" min="0.5" max="100" step="0.1" />
+            @if (errorFor('distanceKm', 'Дистанция')) {
+              <span class="field-error">{{ errorFor('distanceKm', 'Дистанция') }}</span>
+            }
+          </div>
+          <div class="field" [class.invalid]="errorFor('price', 'Цена')">
+            <label for="quest-price">Цена, ₽ за участника</label>
+            <input id="quest-price" class="input" type="number" formControlName="price" min="0" max="100000" step="50" />
+            @if (errorFor('price', 'Цена')) {
+              <span class="field-error">{{ errorFor('price', 'Цена') }}</span>
+            }
+          </div>
+          <div class="field" [class.invalid]="errorFor('maxParticipants', 'Участники')">
+            <label for="quest-max">Максимум участников</label>
+            <input id="quest-max" class="input" type="number" formControlName="maxParticipants" min="1" max="30" step="1" />
+            @if (errorFor('maxParticipants', 'Участники')) {
+              <span class="field-error">{{ errorFor('maxParticipants', 'Участники') }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="field" [class.invalid]="errorFor('meetingPoint', 'Место сбора')">
+          <label for="quest-meeting">Место сбора</label>
+          <input id="quest-meeting" class="input" type="text" formControlName="meetingPoint" placeholder="Улица, ориентир, точка встречи" />
+          @if (errorFor('meetingPoint', 'Место сбора')) {
+            <span class="field-error">{{ errorFor('meetingPoint', 'Место сбора') }}</span>
+          }
+        </div>
+
+        <div class="field" [class.invalid]="errorFor('shortDesc', 'Краткое описание')">
+          <label for="quest-short">Краткое описание (для карточки)</label>
+          <textarea id="quest-short" class="textarea" rows="2" formControlName="shortDesc" placeholder="Одно-два предложения о маршруте"></textarea>
+          @if (errorFor('shortDesc', 'Краткое описание')) {
+            <span class="field-error">{{ errorFor('shortDesc', 'Краткое описание') }}</span>
+          }
+        </div>
+
+        <div class="field" [class.invalid]="errorFor('description', 'Полное описание')">
+          <label for="quest-description">Полное описание</label>
+          <textarea id="quest-description" class="textarea" rows="5" formControlName="description" placeholder="Подробно о маршруте, программе и впечатлениях"></textarea>
+          @if (errorFor('description', 'Полное описание')) {
+            <span class="field-error">{{ errorFor('description', 'Полное описание') }}</span>
+          }
+        </div>
+
+        <div class="form-row">
+          <div class="field" [class.invalid]="errorFor('route', 'Маршрут')">
+            <label for="quest-route">Этапы маршрута — по одному на строку (от 2 до 12)</label>
+            <textarea id="quest-route" class="textarea" rows="6" formControlName="route" placeholder="Первый этап:&#10;Второй этап:&#10;Третий этап"></textarea>
+            @if (errorFor('route', 'Маршрут')) {
+              <span class="field-error">{{ errorFor('route', 'Маршрут') }}</span>
+            }
+          </div>
+          <div class="field" [class.invalid]="errorFor('includes', 'Что входит')">
+            <label for="quest-includes">Что входит — по одному пункту на строку (от 1 до 15)</label>
+            <textarea id="quest-includes" class="textarea" rows="6" formControlName="includes" placeholder="Работа гида&#10;Карта маршрута&#10;Задания для команды"></textarea>
+            @if (errorFor('includes', 'Что входит')) {
+              <span class="field-error">{{ errorFor('includes', 'Что входит') }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="quest-requirements">Что взять с собой — по одному пункту на строку (необязательно)</label>
+          <textarea id="quest-requirements" class="textarea" rows="3" formControlName="requirements" placeholder="Удобная обувь&#10;Одежда по погоде"></textarea>
+        </div>
+
+        <div class="checkbox-row">
+          <div class="checkbox-field">
+            <label>
+              <input type="checkbox" formControlName="isFeatured" />
+              <span>Рекомендуемый квест (показывать в подборке на главной)</span>
+            </label>
+          </div>
+          <div class="checkbox-field">
+            <label>
+              <input type="checkbox" formControlName="isActive" />
+              <span>Активен — показывать в каталоге и разрешать бронирование</span>
+            </label>
+          </div>
+        </div>
+
+        @if (formError()) {
+          <div class="form-error" role="alert">{{ formError() }}</div>
+        }
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" [disabled]="saving()" (click)="closeForm()">
+            Отмена
+          </button>
+          <button type="submit" class="btn btn-accent" [disabled]="saving()">
+            {{ saving() ? 'Сохраняем…' : editingQuest() ? 'Сохранить изменения' : 'Создать квест' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (pendingDelete(); as quest) {
+  <div class="modal-backdrop" (click)="cancelDelete()">
+    <div class="modal modal-small" role="alertdialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">УДАЛЕНИЕ КВЕСТА</p>
+          <h2>Удалить «{{ quest.title }}»?</h2>
+        </div>
+        <button type="button" class="modal-close" aria-label="Закрыть" (click)="cancelDelete()">
+          ×
+        </button>
+      </div>
+      <p class="modal-text">
+        Квест исчезнет из каталога и из избранного пользователей. Если на него есть
+        активные бронирования, сервер не позволит удаление. Действие необратимо.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" [disabled]="deleting()" (click)="cancelDelete()">
+          Отмена
+        </button>
+        <button type="button" class="btn btn-danger" [disabled]="deleting()" (click)="confirmDelete()">
+          {{ deleting() ? 'Удаляем…' : 'Удалить квест' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

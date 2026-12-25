@@ -1,0 +1,181 @@
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">ПЕШЕХОДНЫЕ КВЕСТЫ · НИЖНИЙ НОВГОРОД</p>
+      <h1 class="hero-title">
+        ГОРОД — ЭТО КАРТА.
+        <em>ПРОЙДИ ЕЁ.</em>
+      </h1>
+      <p class="hero-lead">
+        Восемь маршрутов по Нижнему Новгороду: Кремль и Покровка, Стрелка и
+        набережные, купеческие дворы и ночные улицы. Выбирайте квест, собирайте
+        команду и бронируйте время онлайн — задания и гид уже включены.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-accent" routerLink="/catalog">Выбрать квест</a>
+        <a class="btn btn-outline" routerLink="/catalog" [queryParams]="{ category: 'history' }">
+          Исторические маршруты
+        </a>
+      </div>
+      <dl class="hero-facts">
+        <div>
+          <dt>Маршрутов</dt>
+          <dd>{{ questCount() }}</dd>
+        </div>
+        <div>
+          <dt>Форматов</dt>
+          <dd>{{ categoryCount() }}</dd>
+        </div>
+        <div>
+          <dt>Средний рейтинг</dt>
+          <dd>{{ averageRating() }}</dd>
+        </div>
+        <div>
+          <dt>Суммарно в каталоге</dt>
+          <dd>{{ totalDuration() }}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <aside class="hero-board" aria-label="Как устроен квест">
+      <div class="hero-board-head">
+        <span class="mono-label">ПАМЯТКА УЧАСТНИКА</span>
+        <span class="hero-board-number">01—03</span>
+      </div>
+      <ol class="hero-board-list">
+        <li>
+          <span class="step-number">01</span>
+          <div>
+            <strong>Выберите маршрут</strong>
+            <p>Фильтруйте по формату, сложности и цене. В карточке — программа, место сбора и ограничения.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-number">02</span>
+          <div>
+            <strong>Забронируйте время</strong>
+            <p>Укажите дату, время, число участников и телефон. Бронь появится в личном кабинете.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-number">03</span>
+          <div>
+            <strong>Приходите на старт</strong>
+            <p>Оплата на месте. Администратор подтвердит бронь, а гид встретит у точки сбора.</p>
+          </div>
+        </li>
+      </ol>
+      <div class="hero-board-foot">
+        <span>Стартовая точка — в описании квеста</span>
+        <span>Онлайн-запись 24/7</span>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">РЕКОМЕНДУЕМ НАЧАТЬ С ЭТИХ</p>
+        <h2 class="section-title">Избранные маршруты</h2>
+      </div>
+      <a class="text-link" routerLink="/catalog">Смотреть все {{ questCount() }} квестов →</a>
+    </div>
+
+    @if (questService.loading() && questService.quests().length === 0) {
+      <div class="state-box">Загружаем каталог квестов…</div>
+    } @else if (featured().length === 0) {
+      <div class="state-box">
+        Пока нет рекомендованных маршрутов. Откройте <a routerLink="/catalog">полный каталог</a>.
+      </div>
+    } @else {
+      <div class="quest-grid">
+        @for (quest of featured(); track quest.id; let i = $index) {
+          <app-quest-card [quest]="quest" [index]="i + 1" />
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<section class="section section-categories">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">ФОРМАТЫ</p>
+        <h2 class="section-title">Пять способов увидеть город</h2>
+      </div>
+    </div>
+
+    <div class="category-grid">
+      @for (category of categories; track category.value; let i = $index) {
+        <a
+          class="category-card"
+          routerLink="/catalog"
+          [queryParams]="{ category: category.value }"
+        >
+          <span class="category-number">{{ i + 1 < 10 ? '0' + (i + 1) : i + 1 }}</span>
+          <h3>{{ category.label }}</h3>
+          <p>{{ category.description }}</p>
+          <span class="category-count">
+            {{ countByCategory(category.value) }} {{ countByCategory(category.value) === 1 ? 'маршрут' : 'маршрутов' }} →
+          </span>
+        </a>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">КАК ЭТО РАБОТАЕТ</p>
+        <h2 class="section-title">От выбора до старта — три шага</h2>
+      </div>
+    </div>
+
+    <div class="steps-grid">
+      <article class="step-card">
+        <span class="step-number">01</span>
+        <h3>Выберите квест</h3>
+        <p>
+          Изучите маршрут, сложность, возрастные ограничения и состав программы.
+          В каталоге работают поиск, фильтры и сортировка.
+        </p>
+      </article>
+      <article class="step-card">
+        <span class="step-number">02</span>
+        <h3>Оформите бронь</h3>
+        <p>
+          Зарегистрируйтесь, укажите дату, время, количество участников и телефон.
+          Стоимость рассчитывается автоматически.
+        </p>
+      </article>
+      <article class="step-card">
+        <span class="step-number">03</span>
+        <h3>Встретимся на старте</h3>
+        <p>
+          Бронь можно отменить в личном кабинете, а статус подтверждения появится
+          после проверки администратором.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="container cta-band-inner">
+    <div>
+      <p class="eyebrow eyebrow-inverse">ГОТОВЫ ВЫЙТИ НА МАРШРУТ?</p>
+      <h2>Соберите команду — остальное сделает город.</h2>
+    </div>
+    <div class="cta-band-actions">
+      <a class="btn btn-light" routerLink="/catalog">Открыть каталог</a>
+      @if (!auth.isAuthenticated()) {
+        <a class="btn btn-outline-light" routerLink="/register">Создать аккаунт</a>
+      }
+    </div>
+  </div>
+</section>

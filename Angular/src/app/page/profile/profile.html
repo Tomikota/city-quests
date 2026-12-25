@@ -1,0 +1,178 @@
+<section class="page-head">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a routerLink="/">Главная</a>
+      <span>/</span>
+      <span>Личный кабинет</span>
+    </nav>
+    <p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p>
+    <h1 class="page-title">Здравствуйте, {{ auth.user()?.name }}</h1>
+    <p class="page-lead">
+      Здесь собраны ваши бронирования и избранные маршруты. Отменить бронь можно до
+      завершения квеста.
+    </p>
+
+    <div class="profile-summary">
+      <div>
+        <span class="mono-label">АККАУНТ</span>
+        <strong>{{ auth.user()?.email }}</strong>
+        <small>
+          {{ auth.isAdmin() ? 'Администратор' : 'Игрок' }}
+          · с {{ dateTimeRu(auth.user()?.createdAt ?? '') }}
+        </small>
+      </div>
+      <dl class="profile-stats">
+        <div>
+          <dt>Всего броней</dt>
+          <dd>{{ bookingService.myBookings().length }}</dd>
+        </div>
+        <div>
+          <dt>Активных</dt>
+          <dd>{{ activeBookingsCount() }}</dd>
+        </div>
+        <div>
+          <dt>В избранном</dt>
+          <dd>{{ favoriteQuests().length }}</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container">
+    <div class="section-head section-head-compact">
+      <div>
+        <p class="eyebrow">ИСТОРИЯ ЗАПИСЕЙ</p>
+        <h2 class="section-title">Мои бронирования</h2>
+      </div>
+      <a class="text-link" routerLink="/catalog">Забронировать ещё квест →</a>
+    </div>
+
+    @if (bookingService.loadingMy() && bookingService.myBookings().length === 0) {
+      <div class="state-box">Загружаем бронирования…</div>
+    } @else if (bookingService.myBookings().length === 0) {
+      <div class="state-box state-box-large">
+        <h3>Бронирований пока нет</h3>
+        <p>
+          Выберите маршрут в каталоге, укажите удобные дату и время — заявка появится
+          здесь и будет ждать подтверждения администратора.
+        </p>
+        <a class="btn btn-accent" routerLink="/catalog">Перейти в каталог</a>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Квест</th>
+              <th>Дата и время</th>
+              <th>Участники</th>
+              <th>Сумма</th>
+              <th>Статус</th>
+              <th>Действия</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (booking of bookingService.myBookings(); track booking.id) {
+              <tr>
+                <td>
+                  <a class="table-title" [routerLink]="['/quests', booking.questId]">
+                    {{ booking.questTitle }}
+                  </a>
+                  <small class="table-sub">Заявка №{{ booking.id.slice(0, 8) }}</small>
+                  @if (booking.comment) {
+                    <small class="table-sub">Комментарий: {{ booking.comment }}</small>
+                  }
+                </td>
+                <td>
+                  {{ dateRu(booking.date) }}
+                  <small class="table-sub">в {{ booking.time }}</small>
+                </td>
+                <td>{{ booking.participants }} чел.</td>
+                <td>{{ price(booking.total) }}</td>
+                <td>
+                  <span class="status" [class]="'status status-' + booking.status">
+                    {{ statusLabels[booking.status] }}
+                  </span>
+                </td>
+                <td>
+                  @if (canCancel(booking)) {
+                    @if (confirmCancelId() === booking.id) {
+                      <div class="confirm-inline">
+                        <span>Точно отменить?</span>
+                        <button
+                          type="button"
+                          class="btn btn-danger btn-xs"
+                          [disabled]="cancellingId() === booking.id"
+                          (click)="cancelBooking(booking.id)"
+                        >
+                          {{ cancellingId() === booking.id ? '…' : 'Да' }}
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-outline btn-xs"
+                          (click)="closeConfirm()"
+                        >
+                          Нет
+                        </button>
+                      </div>
+                    } @else {
+                      <button
+                        type="button"
+                        class="btn btn-outline btn-xs"
+                        (click)="askCancel(booking.id)"
+                      >
+                        Отменить
+                      </button>
+                    }
+                  } @else {
+                    <span class="table-muted">—</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        Статус «Новая» означает, что заявка отправлена и ждёт подтверждения. После
+        подтверждения бронь получает статус «Подтверждена», после проведения квеста —
+        «Завершена».
+      </p>
+    }
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container">
+    <div class="section-head section-head-compact">
+      <div>
+        <p class="eyebrow">СОХРАНЁННЫЕ МАРШРУТЫ</p>
+        <h2 class="section-title">Избранные квесты</h2>
+      </div>
+    </div>
+
+    @if (favoriteQuests().length === 0) {
+      <div class="state-box">
+        В избранном пока пусто. Откройте квест и нажмите «Добавить в избранное», чтобы
+        вернуться к нему позже. <a routerLink="/catalog">Перейти в каталог</a>
+      </div>
+    } @else {
+      <div class="quest-grid">
+        @for (quest of favoriteQuests(); track quest.id; let i = $index) {
+          <div class="favorite-item">
+            <app-quest-card [quest]="quest" [index]="i + 1" />
+            <button
+              type="button"
+              class="btn btn-outline btn-sm favorite-remove"
+              (click)="questService.toggleFavorite(quest.id)"
+            >
+              Убрать из избранного
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

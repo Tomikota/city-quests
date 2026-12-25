@@ -1,0 +1,84 @@
+<div class="auth-card">
+  <p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p>
+  <h2 class="auth-title">Вход в аккаунт</h2>
+  <p class="auth-subtitle">
+    Войдите, чтобы бронировать квесты, следить за статусом заявок и сохранять
+    маршруты в избранное.
+  </p>
+
+  <form class="form-stack" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+    <div class="field" [class.invalid]="emailError()">
+      <label for="login-email">Email</label>
+      <input
+        id="login-email"
+        class="input"
+        type="email"
+        formControlName="email"
+        placeholder="name@example.ru"
+        autocomplete="email"
+        [attr.aria-invalid]="emailError() ? 'true' : null"
+      />
+      @if (emailError()) {
+        <span class="field-error">{{ emailError() }}</span>
+      }
+    </div>
+
+    <div class="field" [class.invalid]="passwordError()">
+      <label for="login-password">Пароль</label>
+      <input
+        id="login-password"
+        class="input"
+        type="password"
+        formControlName="password"
+        placeholder="Введите пароль"
+        autocomplete="current-password"
+        [attr.aria-invalid]="passwordError() ? 'true' : null"
+      />
+      @if (passwordError()) {
+        <span class="field-error">{{ passwordError() }}</span>
+      }
+    </div>
+
+    @if (serverError()) {
+      <div class="form-error" role="alert">{{ serverError() }}</div>
+    }
+
+    <button type="submit" class="btn btn-accent btn-block" [disabled]="submitting()">
+      {{ submitting() ? 'Входим…' : 'Войти' }}
+    </button>
+  </form>
+
+  <div class="demo-box">
+    <span class="mono-label">ДЕМО-ДОСТУП</span>
+    <p>
+      Для проверки проекта можно войти в готовые аккаунты. Данные демонстрационные.
+    </p>
+    <div class="demo-grid">
+      @for (account of demoAccounts; track account.email) {
+        <button
+          type="button"
+          class="btn btn-outline btn-sm"
+          [disabled]="submitting()"
+          (click)="loginAs(account.email, account.password)"
+        >
+          {{ account.label }}
+        </button>
+      }
+    </div>
+    <dl class="demo-credentials">
+      <div>
+        <dt>Игрок</dt>
+        <dd>user@quests.ru / User123</dd>
+      </div>
+      <div>
+        <dt>Администратор</dt>
+        <dd>admin@quests.ru / Admin123</dd>
+      </div>
+    </dl>
+  </div>
+
+  <p class="auth-switch">
+    Нет аккаунта?
+    <a routerLink="/register" [queryParams]="{ returnUrl: returnUrl }">Зарегистрироваться</a>
+  </p>
+</div>

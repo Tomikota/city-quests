@@ -1,0 +1,95 @@
+<div class="auth-card">
+  <p class="eyebrow">РЕГИСТРАЦИЯ</p>
+  <h2 class="auth-title">Создать аккаунт</h2>
+  <p class="auth-subtitle">
+    Аккаунт нужен для бронирования квестов, истории заявок и списка избранных
+    маршрутов.
+  </p>
+
+  <form class="form-stack" [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+    <div class="field" [class.invalid]="nameError()">
+      <label for="register-name">Имя</label>
+      <input
+        id="register-name"
+        class="input"
+        type="text"
+        formControlName="name"
+        placeholder="Как к вам обращаться"
+        autocomplete="name"
+      />
+      @if (nameError()) {
+        <span class="field-error">{{ nameError() }}</span>
+      }
+    </div>
+
+    <div class="field" [class.invalid]="emailError()">
+      <label for="register-email">Email</label>
+      <input
+        id="register-email"
+        class="input"
+        type="email"
+        formControlName="email"
+        placeholder="name@example.ru"
+        autocomplete="email"
+      />
+      @if (emailError()) {
+        <span class="field-error">{{ emailError() }}</span>
+      }
+    </div>
+
+    <div class="field" [class.invalid]="passwordError()">
+      <label for="register-password">Пароль</label>
+      <input
+        id="register-password"
+        class="input"
+        type="password"
+        formControlName="password"
+        placeholder="Минимум 6 символов, буква и цифра"
+        autocomplete="new-password"
+      />
+      @if (passwordError()) {
+        <span class="field-error">{{ passwordError() }}</span>
+      } @else {
+        <span class="field-hint">От 6 до 72 символов, хотя бы одна буква и одна цифра</span>
+      }
+    </div>
+
+    <div class="field" [class.invalid]="confirmError()">
+      <label for="register-confirm">Повторите пароль</label>
+      <input
+        id="register-confirm"
+        class="input"
+        type="password"
+        formControlName="confirmPassword"
+        placeholder="Ещё раз тот же пароль"
+        autocomplete="new-password"
+      />
+      @if (confirmError()) {
+        <span class="field-error">{{ confirmError() }}</span>
+      }
+    </div>
+
+    <div class="checkbox-field" [class.invalid]="agreeError()">
+      <label>
+        <input type="checkbox" formControlName="agree" />
+        <span>Я согласен на обработку персональных данных в рамках учебного проекта</span>
+      </label>
+      @if (agreeError()) {
+        <span class="field-error">{{ agreeError() }}</span>
+      }
+    </div>
+
+    @if (serverError()) {
+      <div class="form-error" role="alert">{{ serverError() }}</div>
+    }
+
+    <button type="submit" class="btn btn-accent btn-block" [disabled]="submitting()">
+      {{ submitting() ? 'Создаём аккаунт…' : 'Зарегистрироваться' }}
+    </button>
+  </form>
+
+  <p class="auth-switch">
+    Уже есть аккаунт?
+    <a routerLink="/login" [queryParams]="{ returnUrl: returnUrl }">Войти</a>
+  </p>
+</div>

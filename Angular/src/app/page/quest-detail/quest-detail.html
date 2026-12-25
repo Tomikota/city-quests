@@ -1,0 +1,329 @@
+@if (loading()) {
+  <section class="page-head">
+    <div class="container">
+      <div class="state-box">Загружаем квест…</div>
+    </div>
+  </section>
+} @else if (loadError()) {
+  <section class="page-head">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a routerLink="/">Главная</a>
+        <span>/</span>
+        <a routerLink="/catalog">Квесты</a>
+      </nav>
+      <div class="state-box state-box-large">
+        <h1 class="page-title">Квест недоступен</h1>
+        <p>{{ loadError() }}</p>
+        <a class="btn" routerLink="/catalog">Вернуться в каталог</a>
+      </div>
+    </div>
+  </section>
+} @else if (quest(); as q) {
+  <section class="page-head quest-head">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a routerLink="/">Главная</a>
+        <span>/</span>
+        <a routerLink="/catalog">Квесты</a>
+        <span>/</span>
+        <span>{{ q.title }}</span>
+      </nav>
+
+      <div class="tag-row">
+        <span class="tag">{{ categoryLabel(q) }}</span>
+        <span class="tag">{{ difficultyLabel(q) }}</span>
+        <span class="tag">{{ q.ageLimit === 0 ? '0+' : q.ageLimit + '+' }}</span>
+        @if (q.isFeatured) {
+          <span class="tag tag-accent">Выбор редакции</span>
+        }
+      </div>
+
+      <h1 class="page-title quest-title">{{ q.title }}</h1>
+      <p class="page-lead">{{ q.shortDesc }}</p>
+
+      <dl class="quest-facts">
+        <div>
+          <dt>Длительность</dt>
+          <dd>{{ duration(q.durationMin) }}</dd>
+        </div>
+        <div>
+          <dt>Дистанция</dt>
+          <dd>{{ q.distanceKm }} км</dd>
+        </div>
+        <div>
+          <dt>Команда</dt>
+          <dd>до {{ q.maxParticipants }} человек</dd>
+        </div>
+        <div>
+          <dt>Рейтинг</dt>
+          <dd>
+            @if (q.reviewsCount > 0) {
+              {{ q.rating.toFixed(1) }} <span>({{ q.reviewsCount }} оценок)</span>
+            } @else {
+              Новый маршрут
+            }
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section section-tight">
+    <div class="container detail-layout">
+      <div class="detail-main">
+        <section class="detail-block">
+          <h2>О квесте</h2>
+          <p class="detail-text">{{ q.description }}</p>
+        </section>
+
+        <section class="detail-block">
+          <h2>Маршрут</h2>
+          <ol class="route-list">
+            @for (step of q.route; track $index) {
+              <li>
+                <span class="route-number">{{ $index + 1 < 10 ? '0' + ($index + 1) : $index + 1 }}</span>
+                <span>{{ step }}</span>
+              </li>
+            }
+          </ol>
+        </section>
+
+        <div class="detail-two-col">
+          <section class="detail-block">
+            <h2>Что входит</h2>
+            <ul class="check-list">
+              @for (item of q.includes; track $index) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          </section>
+
+          <section class="detail-block">
+            <h2>Что взять с собой</h2>
+            @if (q.requirements.length > 0) {
+              <ul class="check-list">
+                @for (item of q.requirements; track $index) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            } @else {
+              <p class="detail-text">
+                Специальная подготовка не нужна — достаточно удобной обуви и хорошего
+                настроения.
+              </p>
+            }
+          </section>
+        </div>
+
+        <section class="detail-block detail-meeting">
+          <div>
+            <h2>Место сбора</h2>
+            <p class="detail-text">{{ q.meetingPoint }}</p>
+          </div>
+          <div class="meeting-note">
+            <span class="mono-label">ВАЖНО</span>
+            <p>
+              Приходите за 10 минут до начала. Гид встречает группу у точки сбора и
+              проверяет бронирование по имени.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <aside class="booking-panel" aria-label="Бронирование квеста">
+        <div class="booking-price">
+          <span class="mono-label">СТОИМОСТЬ</span>
+          <strong>{{ price(q.price) }}</strong>
+          <small>за участника · оплата на месте</small>
+        </div>
+
+        <ul class="booking-facts">
+          <li>
+            <span>Длительность</span>
+            <strong>{{ duration(q.durationMin) }}</strong>
+          </li>
+          <li>
+            <span>Возраст</span>
+            <strong>{{ q.ageLimit === 0 ? 'без ограничений' : q.ageLimit + '+' }}</strong>
+          </li>
+          <li>
+            <span>Команда</span>
+            <strong>до {{ q.maxParticipants }} человек</strong>
+          </li>
+        </ul>
+
+        <button
+          type="button"
+          class="btn btn-outline btn-block favorite-button"
+          [class.is-active]="isFavorite(q.id)"
+          (click)="toggleFavorite(q.id)"
+        >
+          {{ isFavorite(q.id) ? 'Убрать из избранного' : 'Добавить в избранное' }}
+        </button>
+
+        <hr class="rule" />
+
+        @if (!auth.isAuthenticated()) {
+          <div class="booking-login">
+            <h3>Хотите на этот квест?</h3>
+            <p>
+              Войдите в аккаунт, чтобы выбрать дату и время, указать количество
+              участников и оформить бронирование.
+            </p>
+            <a
+              class="btn btn-accent btn-block"
+              routerLink="/login"
+              [queryParams]="{ returnUrl: router.url }"
+            >
+              Войти и забронировать
+            </a>
+            <a
+              class="text-link"
+              routerLink="/register"
+              [queryParams]="{ returnUrl: router.url }"
+            >
+              Нет аккаунта? Зарегистрироваться
+            </a>
+          </div>
+        } @else {
+          @if (bookingSuccess(); as booking) {
+            <div class="success-box">
+              <span class="mono-label">БРОНИРОВАНИЕ СОЗДАНО</span>
+              <h3>Заявка №{{ booking.id.slice(0, 8) }}</h3>
+              <dl class="success-details">
+                <div>
+                  <dt>Квест</dt>
+                  <dd>{{ booking.questTitle }}</dd>
+                </div>
+                <div>
+                  <dt>Дата и время</dt>
+                  <dd>{{ dateRu(booking.date) }}, {{ booking.time }}</dd>
+                </div>
+                <div>
+                  <dt>Участников</dt>
+                  <dd>{{ booking.participants }}</dd>
+                </div>
+                <div>
+                  <dt>Сумма</dt>
+                  <dd>{{ price(booking.total) }}</dd>
+                </div>
+                <div>
+                  <dt>Статус</dt>
+                  <dd>{{ statusLabels[booking.status] }}</dd>
+                </div>
+              </dl>
+              <p class="success-note">
+                Администратор подтвердит бронь. Следить за статусом можно в личном
+                кабинете.
+              </p>
+              <div class="success-actions">
+                <a class="btn btn-block" routerLink="/profile">Мои брони</a>
+                <button type="button" class="btn btn-outline btn-block" (click)="startNewBooking()">
+                  Забронировать ещё раз
+                </button>
+              </div>
+            </div>
+          } @else {
+            <form class="booking-form" [formGroup]="bookingForm" (ngSubmit)="submitBooking()" novalidate>
+              <h3>Забронировать место</h3>
+
+              <div class="form-row">
+                <div class="field" [class.invalid]="dateError()">
+                  <label for="booking-date">Дата</label>
+                  <input
+                    id="booking-date"
+                    class="input"
+                    type="date"
+                    formControlName="date"
+                    [min]="today"
+                    [max]="maxDate"
+                  />
+                  @if (dateError()) {
+                    <span class="field-error">{{ dateError() }}</span>
+                  }
+                </div>
+
+                <div class="field" [class.invalid]="timeError()">
+                  <label for="booking-time">Время</label>
+                  <select id="booking-time" class="select" formControlName="time">
+                    @for (slot of timeSlots; track slot) {
+                      <option [value]="slot">{{ slot }}</option>
+                    }
+                  </select>
+                  @if (timeError()) {
+                    <span class="field-error">{{ timeError() }}</span>
+                  }
+                </div>
+              </div>
+
+              <div class="field" [class.invalid]="participantsError()">
+                <label for="booking-participants">Количество участников</label>
+                <input
+                  id="booking-participants"
+                  class="input"
+                  type="number"
+                  formControlName="participants"
+                  min="1"
+                  [max]="q.maxParticipants"
+                  step="1"
+                />
+                @if (participantsError()) {
+                  <span class="field-error">{{ participantsError() }}</span>
+                } @else {
+                  <span class="field-hint">От 1 до {{ q.maxParticipants }} человек в одной команде</span>
+                }
+              </div>
+
+              <div class="field" [class.invalid]="phoneError()">
+                <label for="booking-phone">Телефон для связи</label>
+                <input
+                  id="booking-phone"
+                  class="input"
+                  type="tel"
+                  formControlName="phone"
+                  placeholder="+7 999 123-45-67"
+                  autocomplete="tel"
+                />
+                @if (phoneError()) {
+                  <span class="field-error">{{ phoneError() }}</span>
+                }
+              </div>
+
+              <div class="field" [class.invalid]="commentError()">
+                <label for="booking-comment">Комментарий (необязательно)</label>
+                <textarea
+                  id="booking-comment"
+                  class="textarea"
+                  rows="3"
+                  formControlName="comment"
+                  placeholder="Например, состав команды или вопросы организатору"
+                ></textarea>
+                @if (commentError()) {
+                  <span class="field-error">{{ commentError() }}</span>
+                }
+              </div>
+
+              @if (formError()) {
+                <div class="form-error" role="alert">{{ formError() }}</div>
+              }
+
+              <div class="booking-total">
+                <span>Итого за {{ formValue().participants || 0 }} уч.</span>
+                <strong>{{ price(total()) }}</strong>
+              </div>
+
+              <button type="submit" class="btn btn-accent btn-block" [disabled]="submitting()">
+                {{ submitting() ? 'Оформляем…' : 'Забронировать' }}
+              </button>
+              <p class="form-note">
+                Оплата на месте. Бронь можно отменить в личном кабинете до подтверждения
+                или после него.
+              </p>
+            </form>
+          }
+        }
+      </aside>
+    </div>
+  </section>
+}

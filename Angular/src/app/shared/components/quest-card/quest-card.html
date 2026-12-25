@@ -1,0 +1,47 @@
+<article class="quest-card">
+  <div class="quest-card-top">
+    <span class="quest-index">{{ index() < 10 ? '0' + index() : index() }}</span>
+    <div class="tag-row">
+      <span class="tag">{{ categoryLabel(quest()) }}</span>
+      @if (quest().isFeatured) {
+        <span class="tag tag-accent">Выбор редакции</span>
+      }
+    </div>
+  </div>
+
+  <div class="quest-card-body">
+    <h3 class="quest-card-title">
+      <a [routerLink]="['/quests', quest().id]">{{ quest().title }}</a>
+    </h3>
+    <p class="quest-card-desc">{{ quest().shortDesc }}</p>
+  </div>
+
+  <dl class="quest-meta">
+    <div>
+      <dt>Время</dt>
+      <dd>{{ duration(quest().durationMin) }}</dd>
+    </div>
+    <div>
+      <dt>Дистанция</dt>
+      <dd>{{ quest().distanceKm }} км</dd>
+    </div>
+    <div>
+      <dt>Сложность</dt>
+      <dd>{{ difficultyLabel(quest()) }}</dd>
+    </div>
+  </dl>
+
+  <div class="quest-card-footer">
+    <div class="quest-price">
+      {{ price(quest().price) }}
+      <span>/ участник</span>
+    </div>
+    <div class="quest-rating">
+      @if (quest().reviewsCount > 0) {
+        Рейтинг {{ quest().rating.toFixed(1) }}
+      } @else {
+        Новый маршрут
+      }
+    </div>
+  </div>
+</article>

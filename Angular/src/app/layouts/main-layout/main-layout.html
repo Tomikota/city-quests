@@ -1,0 +1,120 @@
+<div class="app-shell">
+  <header class="site-header">
+    <div class="container site-header-inner">
+      <a class="brand" routerLink="/" (click)="closeMenu()">
+        <span class="brand-mark" aria-hidden="true">КГ</span>
+        <span class="brand-text">
+          КВЕСТЫ
+          <small>ГОРОДА</small>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a
+          routerLink="/"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          Главная
+        </a>
+        <a routerLink="/catalog" routerLinkActive="is-active">Квесты</a>
+        @if (auth.isAuthenticated()) {
+          <a routerLink="/profile" routerLinkActive="is-active">Мои брони</a>
+        }
+        @if (auth.isAdmin()) {
+          <a routerLink="/admin" routerLinkActive="is-active">Админ-панель</a>
+        }
+      </nav>
+
+      <div class="header-actions">
+        @if (auth.isAuthenticated()) {
+          <span class="user-chip" title="Вы вошли в аккаунт">
+            {{ auth.user()?.name }}
+            <small>{{ auth.isAdmin() ? 'администратор' : 'игрок' }}</small>
+          </span>
+          <button type="button" class="btn btn-outline btn-sm" (click)="logout()">
+            Выйти
+          </button>
+        } @else {
+          <a class="nav-login" routerLink="/login">Войти</a>
+          <a class="btn btn-sm" routerLink="/register">Регистрация</a>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="burger"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="mobile-menu"
+        (click)="menuOpen.set(!menuOpen())"
+      >
+        {{ menuOpen() ? 'Закрыть' : 'Меню' }}
+      </button>
+    </div>
+
+    @if (menuOpen()) {
+      <div class="mobile-menu" id="mobile-menu">
+        <nav class="container mobile-nav" aria-label="Мобильная навигация">
+          <a routerLink="/" (click)="closeMenu()">Главная</a>
+          <a routerLink="/catalog" (click)="closeMenu()">Квесты</a>
+          @if (auth.isAuthenticated()) {
+            <a routerLink="/profile" (click)="closeMenu()">Мои брони</a>
+          }
+          @if (auth.isAdmin()) {
+            <a routerLink="/admin" (click)="closeMenu()">Админ-панель</a>
+          }
+          @if (auth.isAuthenticated()) {
+            <button type="button" class="mobile-link-button" (click)="logout()">
+              Выйти ({{ auth.user()?.name }})
+            </button>
+          } @else {
+            <a routerLink="/login" (click)="closeMenu()">Войти</a>
+            <a routerLink="/register" (click)="closeMenu()">Регистрация</a>
+          }
+        </nav>
+      </div>
+    }
+  </header>
+
+  <main class="site-main">
+    <router-outlet />
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand brand-inverse">
+          <span class="brand-mark" aria-hidden="true">КГ</span>
+          <span class="brand-text">
+            КВЕСТЫ
+            <small>ГОРОДА</small>
+          </span>
+        </div>
+        <p>
+          Пешеходные квесты по Нижнему Новгороду: маршруты, задания и живая история
+          города без скучных экскурсий.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h4>Разделы</h4>
+        <a routerLink="/">Главная</a>
+        <a routerLink="/catalog">Каталог квестов</a>
+        <a routerLink="/profile">Личный кабинет</a>
+      </div>
+      <div class="footer-col">
+        <h4>Информация</h4>
+        <span>Нижний Новгород</span>
+        <span>Ежедневно, 09:00–20:00</span>
+        <span>Онлайн-бронирование 24/7</span>
+      </div>
+      <div class="footer-col">
+        <h4>Проект</h4>
+        <span>Учебный веб-проект</span>
+        <span>Angular + NestJS</span>
+        <span>© {{ year }} Квесты города</span>
+      </div>
+    </div>
+  </footer>
+
+  <app-toasts />
+</div>

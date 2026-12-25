@@ -1,0 +1,144 @@
+<section class="page-head">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a routerLink="/">Главная</a>
+      <span>/</span>
+      <span>Каталог квестов</span>
+    </nav>
+    <p class="eyebrow">КАТАЛОГ · НИЖНИЙ НОВГОРОД</p>
+    <h1 class="page-title">Квесты города</h1>
+    <p class="page-lead">
+      Выберите формат, сложность и бюджет. Все маршруты пешеходные, проходят в
+      центральной части города и рассчитаны на команды.
+    </p>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container catalog-layout">
+    <aside class="filters" aria-label="Фильтры каталога">
+      <div class="filters-head">
+        <h2>Фильтры</h2>
+        @if (hasActiveFilters()) {
+          <button type="button" class="text-link text-link-button" (click)="resetFilters()">
+            Сбросить
+          </button>
+        }
+      </div>
+
+      <div class="field">
+        <label for="catalog-search">Поиск по названию и описанию</label>
+        <input
+          id="catalog-search"
+          class="input"
+          type="search"
+          placeholder="Например, Кремль или Стрелка"
+          [value]="search()"
+          (input)="onSearch($event)"
+        />
+      </div>
+
+      <div class="field">
+        <label for="catalog-category">Формат</label>
+        <select
+          id="catalog-category"
+          class="select"
+          [value]="category()"
+          (change)="onSelect($event, setCategory)"
+        >
+          <option value="all">Все форматы</option>
+          @for (item of categories; track item.value) {
+            <option [value]="item.value">{{ item.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="catalog-difficulty">Сложность</label>
+        <select
+          id="catalog-difficulty"
+          class="select"
+          [value]="difficulty()"
+          (change)="onSelect($event, setDifficulty)"
+        >
+          <option value="all">Любая сложность</option>
+          @for (item of difficulties; track item) {
+            <option [value]="item">{{ difficultyLabels[item] }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="catalog-price">Цена за участника</label>
+        <select
+          id="catalog-price"
+          class="select"
+          [value]="maxPrice().toString()"
+          (change)="onSelect($event, setMaxPrice)"
+        >
+          @for (item of priceOptions; track item.value) {
+            <option [value]="item.value">{{ item.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="catalog-sort">Сортировка</label>
+        <select
+          id="catalog-sort"
+          class="select"
+          [value]="sort()"
+          (change)="onSelect($event, setSort)"
+        >
+          <option value="popular">Сначала популярные</option>
+          <option value="rating">По рейтингу</option>
+          <option value="price-asc">Сначала дешевле</option>
+          <option value="price-desc">Сначала дороже</option>
+          <option value="duration-asc">Сначала короткие</option>
+        </select>
+      </div>
+
+      <div class="filters-note">
+        <span class="mono-label">ПОДСКАЗКА</span>
+        <p>
+          Для первого знакомства с городом подойдут лёгкие маршруты на 75–100 минут.
+          Ночные и детективные квесты требуют больше времени и подготовки.
+        </p>
+      </div>
+    </aside>
+
+    <div class="catalog-results">
+      <div class="results-head">
+        <span class="mono-label">НАЙДЕНО</span>
+        <strong>{{ filtered().length }}</strong>
+        <span>
+          {{ filtered().length === 1 ? 'маршрут' : 'маршрутов' }}
+          @if (category() !== 'all') {
+            · формат «{{ categoryLabel() }}»
+          }
+        </span>
+      </div>
+
+      @if (questService.loading() && questService.quests().length === 0) {
+        <div class="state-box">Загружаем квесты…</div>
+      } @else if (filtered().length === 0) {
+        <div class="state-box state-box-large">
+          <h3>Ничего не найдено</h3>
+          <p>
+            Попробуйте изменить запрос или сбросить фильтры — в каталоге есть маршруты
+            на любой вкус.
+          </p>
+          <button type="button" class="btn" (click)="resetFilters()">
+            Сбросить фильтры
+          </button>
+        </div>
+      } @else {
+        <div class="quest-grid quest-grid-catalog">
+          @for (quest of filtered(); track quest.id; let i = $index) {
+            <app-quest-card [quest]="quest" [index]="i + 1" />
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>
