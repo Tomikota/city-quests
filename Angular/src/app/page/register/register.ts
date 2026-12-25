@@ -134,7 +134,7 @@ export class Register implements OnInit {
 
   public confirmError(): string {
     const control = this.registerForm.controls.confirmPassword;
-    if (!this.showError(control)) {
+    if (!control.touched && !control.dirty) {
       return '';
     }
     if (control.hasError('required')) {
